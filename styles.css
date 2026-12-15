@@ -37,21 +37,6 @@ body {
   background: #020302;
 }
 
-.sound-replay {
-  position: fixed;
-  right: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 2;
-  padding: 8px 12px;
-  border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: 999px;
-  background: #10211e;
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
 .recording-stage {
   --sber-green: 33 160 56;
   --sber-spring: 160 231 32;

@@ -10,13 +10,13 @@
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Откройте [прототип](http://127.0.0.1:8080/) в браузере с WebGL 2. Первый показ запускается без звука. Кнопка «Повторить со звуком» запускает анимацию со звуковыми акцентами на втягивании, старте волны и появлении медали.
+Откройте [прототип](http://127.0.0.1:8080/) в браузере с WebGL 2.
 
 ## Исходники
 
 - `intro.js` — прогресс, переход и синхронизация эффектов.
 - `styles.css` и `reward.css` — телефон, фон и экран награды.
-- `reward-medal.js`, `reward-sparks.js` и `reward-sound.js` — медаль, частицы и Web Audio.
+- `reward-medal.js` и `reward-sparks.js` — медаль и частицы.
 - `assets/` — графика и текстуры. Шрифты доступны в `assets/fonts/sber-health/` в корне репозитория.
 - `vendor/distortion-waves/` — [Distortion Waves](https://github.com/Jakubantalik/Libraries.dev), [лицензия MIT](vendor/distortion-waves/LICENSE.txt).
 - [`skills/`](skills/) — Three.js Geometry и Three.js Interaction, использованные как справочные материалы.

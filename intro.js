@@ -1,7 +1,6 @@
 import { WaveController } from "./vendor/distortion-waves/controller.js?v=5";
 import { mountRewardMedal } from "./reward-medal.js?v=7";
 import { mountRewardSparks } from "./reward-sparks.js";
-import { createRewardSound } from "./reward-sound.js";
 
 const recordingStage = document.querySelector(".recording-stage");
 const phoneFrame = recordingStage.querySelector(".iphone-frame");
@@ -21,13 +20,6 @@ const backdrop = stage.querySelector(".reward-background");
 const source = screen.querySelector("[data-wave-source]");
 const sourceFrame = source.parentElement;
 const medal = reward.querySelector(".reward-medal");
-const soundReplay = document.querySelector(".sound-replay");
-const sound = createRewardSound();
-const track = screen.querySelector(".goal-progress-track");
-const fill = track.querySelector(".goal-progress-fill");
-const status = screen.querySelector(".goal-progress-status");
-const initialValue = Number(track.getAttribute("aria-valuenow"));
-const initialStatus = status.textContent;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const sparks = mountRewardSparks(reward.querySelector(".reward-sparks"));
 const introTimeScale = 1.35;
@@ -46,7 +38,6 @@ function finishIntro() {
   screen.hidden = true;
   backdrop.hidden = false;
   backdrop.style.removeProperty("opacity");
-  soundReplay.hidden = false;
 }
 
 function revealReward(wave) {
@@ -75,7 +66,6 @@ function revealReward(wave) {
 
     reward.classList.add("reward-entering");
   } else {
-    sound.play("medal");
     finishIntro();
   }
 
@@ -83,54 +73,23 @@ function revealReward(wave) {
   syncSparks();
 }
 
-medal.addEventListener("animationend", event => {
-  if (event.animationName === "reward-medal-in" && !reward.hidden) sound.play("medal");
-});
-
-function resetReward() {
-  stopIntroWave?.();
-  sound.stop();
-  recordingStage.classList.remove("recording-wave-active", "recording-celebrating");
-  backdrop.hidden = true;
-  reward.hidden = true;
-  reward.classList.remove("reward-entering");
-  source.classList.remove("goal-source-leaving");
-  screen.hidden = false;
-  screen.style.removeProperty("opacity");
-  screen.style.removeProperty("pointer-events");
-  screen.removeAttribute("aria-hidden");
-  screen.inert = false;
-  syncSparks();
-}
-
 for (const button of reward.querySelectorAll("[data-dismiss-reward]")) {
   button.addEventListener("click", () => {
-    resetReward();
-    soundReplay.hidden = false;
+    stopIntroWave?.();
+    recordingStage.classList.remove("recording-wave-active", "recording-celebrating");
+    backdrop.hidden = true;
+    reward.hidden = true;
+    reward.classList.remove("reward-entering");
+    source.classList.remove("goal-source-leaving");
+    screen.hidden = false;
+    screen.style.removeProperty("opacity");
+    screen.style.removeProperty("pointer-events");
+    screen.removeAttribute("aria-hidden");
+    screen.inert = false;
+    syncSparks();
     screen.querySelector("h1").focus({ preventScroll: true });
   });
 }
-
-soundReplay.addEventListener("click", async () => {
-  soundReplay.disabled = true;
-  const enabled = await sound.enable();
-  soundReplay.disabled = false;
-  if (!enabled) {
-    soundReplay.textContent = "Звук недоступен";
-    return;
-  }
-
-  soundReplay.textContent = "Повторить со звуком";
-  soundReplay.hidden = true;
-  resetReward();
-  screen.scrollTop = 0;
-  medal.style.removeProperty("--medal-flight-duration");
-  reward.style.removeProperty("--reward-content-delay");
-  track.setAttribute("aria-valuenow", initialValue);
-  fill.style.width = `${initialValue}%`;
-  status.textContent = initialStatus;
-  void playIntro();
-});
 
 motion.addEventListener("change", () => {
   if (!reward.hidden && motion.matches) {
@@ -142,6 +101,10 @@ motion.addEventListener("change", () => {
 });
 
 function animateGoalProgress() {
+  const track = screen.querySelector(".goal-progress-track");
+  const fill = track.querySelector(".goal-progress-fill");
+  const status = screen.querySelector(".goal-progress-status");
+  const initialValue = Number(track.getAttribute("aria-valuenow"));
   const duration = 2500;
   let displayed = initialValue;
   let start;
@@ -242,8 +205,6 @@ async function playIntro() {
   const { launchAt, duration } = wave.debug;
   const timeToLaunch = launchAt * duration * introTimeScale;
   recordingStage.style.setProperty("--recording-wave-launch", `${timeToLaunch}s`);
-  sound.play("gather");
-  sound.play("wave", timeToLaunch);
   recordingStage.classList.add("recording-wave-active");
   source.classList.add("goal-source-leaving");
   handoffFrame = requestAnimationFrame(waitForTransition);
